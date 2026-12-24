@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { textStyles } from '../lib/theme';
+
 type PlaceholderScreenProps = {
   title: string;
   children?: ReactNode;
@@ -10,7 +12,7 @@ type PlaceholderScreenProps = {
 export function PlaceholderScreen({ title, children }: PlaceholderScreenProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={[textStyles.title, styles.title]}>{title}</Text>
       {children}
     </View>
   );
@@ -19,7 +21,6 @@ export function PlaceholderScreen({ title, children }: PlaceholderScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 16,

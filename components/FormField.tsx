@@ -1,28 +1,31 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
+import { colors, textStyles } from '../lib/theme';
+
 type FormFieldProps = TextInputProps & {
   label: string;
-  // Red message under the field (validation error).
+  // Message under the field (validation error).
   error?: string | null;
-  // Grey message under the field (rule or status), shown when there is no error.
+  // Message under the field (rule or status), shown when there is no error.
   hint?: string | null;
 };
 
-// Text field with a label and a message underneath. Minimal styling only:
-// the final colors come later with the Waddex visual identity.
+// Text field with a label and a message underneath.
 export function FormField({ label, error, hint, style, ...inputProps }: FormFieldProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[textStyles.body, styles.label]}>{label}</Text>
       <TextInput
-        style={[styles.input, error ? styles.inputError : null, style]}
+        style={[textStyles.body, styles.input, error ? styles.inputError : null, style]}
         accessibilityLabel={label}
+        placeholderTextColor={colors.textSecondary}
+        selectionColor={colors.accent}
         {...inputProps}
       />
       {error ? (
-        <Text style={styles.error}>{error}</Text>
+        <Text style={[textStyles.error, styles.message]}>{error}</Text>
       ) : hint ? (
-        <Text style={styles.hint}>{hint}</Text>
+        <Text style={[textStyles.body, styles.message, styles.hint]}>{hint}</Text>
       ) : null}
     </View>
   );
@@ -34,25 +37,23 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    fontWeight: '600',
   },
   input: {
     borderWidth: 1,
-    borderColor: '#999',
+    backgroundColor: colors.card,
+    borderColor: colors.textSecondary,
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 8,
     fontSize: 16,
   },
   inputError: {
-    borderColor: '#c00',
+    borderColor: colors.error,
   },
-  error: {
-    color: '#c00',
+  message: {
     fontSize: 13,
   },
   hint: {
-    color: '#555',
-    fontSize: 13,
+    color: colors.textSecondary,
   },
 });

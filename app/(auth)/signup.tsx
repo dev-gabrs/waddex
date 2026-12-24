@@ -1,10 +1,12 @@
 import { Link, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { AppButton } from '../../components/AppButton';
 import { FormField } from '../../components/FormField';
 import { signUpErrorMessage } from '../../lib/auth-errors';
 import { supabase } from '../../lib/supabase';
+import { colors, textStyles } from '../../lib/theme';
 import {
   PASSWORD_RULE_TEXT,
   formatBirthDateInput,
@@ -186,15 +188,15 @@ export default function SignupScreen() {
         error={fieldErrors.birthDate}
       />
 
-      {formError ? <Text style={styles.formError}>{formError}</Text> : null}
+      {formError ? <Text style={textStyles.error}>{formError}</Text> : null}
 
       {isSubmitting ? (
-        <ActivityIndicator />
+        <ActivityIndicator color={colors.accent} />
       ) : (
-        <Button title="Criar conta" onPress={handleSubmit} />
+        <AppButton title="Criar conta" onPress={handleSubmit} />
       )}
 
-      <Link href="/login" replace style={styles.link}>
+      <Link href="/login" replace style={[textStyles.link, styles.link]}>
         Já tenho conta: entrar
       </Link>
     </ScrollView>
@@ -205,9 +207,6 @@ const styles = StyleSheet.create({
   container: {
     padding: 20,
     gap: 16,
-  },
-  formError: {
-    color: '#c00',
   },
   link: {
     textAlign: 'center',

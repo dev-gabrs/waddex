@@ -1,10 +1,12 @@
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { AppButton } from '../../components/AppButton';
 import { FormField } from '../../components/FormField';
 import { signInErrorMessage } from '../../lib/auth-errors';
 import { supabase } from '../../lib/supabase';
+import { colors, textStyles } from '../../lib/theme';
 import { validateEmail } from '../../lib/validation';
 
 export default function LoginScreen() {
@@ -44,6 +46,13 @@ export default function LoginScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <Image
+        source={require('../../assets/logo-dark.png')}
+        style={styles.logo}
+        resizeMode="contain"
+        accessibilityLabel="Waddex"
+      />
+
       <FormField
         label="E-mail"
         value={email}
@@ -63,24 +72,24 @@ export default function LoginScreen() {
         error={passwordError}
       />
 
-      {formError ? <Text style={styles.formError}>{formError}</Text> : null}
+      {formError ? <Text style={textStyles.error}>{formError}</Text> : null}
       {needsConfirmation ? (
-        <Button
+        <AppButton
           title="Digitar o código de confirmação"
           onPress={() => router.push({ pathname: '/verify', params: { email: email.trim() } })}
         />
       ) : null}
 
-      {isSubmitting ? <ActivityIndicator /> : <Button title="Entrar" onPress={handleSubmit} />}
+      {isSubmitting ? <ActivityIndicator color={colors.accent} /> : <AppButton title="Entrar" onPress={handleSubmit} />}
 
       <Link
         href={{ pathname: '/forgot-password', params: { email: email.trim() } }}
-        style={styles.link}
+        style={[textStyles.link, styles.link]}
       >
         Esqueci minha senha
       </Link>
 
-      <Link href="/signup" replace style={styles.link}>
+      <Link href="/signup" replace style={[textStyles.link, styles.link]}>
         Não tenho conta: criar conta
       </Link>
     </ScrollView>
@@ -92,8 +101,10 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 16,
   },
-  formError: {
-    color: '#c00',
+  logo: {
+    alignSelf: 'center',
+    width: 220,
+    height: 54,
   },
   link: {
     textAlign: 'center',
