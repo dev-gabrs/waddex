@@ -1,10 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { AppButton } from '../../components/AppButton';
 import { FormField } from '../../components/FormField';
 import { passwordResetRequestErrorMessage } from '../../lib/auth-errors';
 import { supabase } from '../../lib/supabase';
+import { colors, textStyles } from '../../lib/theme';
 import { OTP_LENGTH, validateEmail } from '../../lib/validation';
 
 export default function ForgotPasswordScreen() {
@@ -42,7 +44,7 @@ export default function ForgotPasswordScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text>
+      <Text style={textStyles.body}>
         Digite o e-mail da sua conta. Se ele tiver conta, enviamos um código de {OTP_LENGTH} números
         para você criar uma senha nova.
       </Text>
@@ -57,9 +59,9 @@ export default function ForgotPasswordScreen() {
         error={emailError}
       />
 
-      {formError ? <Text style={styles.formError}>{formError}</Text> : null}
+      {formError ? <Text style={textStyles.error}>{formError}</Text> : null}
 
-      {isSubmitting ? <ActivityIndicator /> : <Button title="Enviar código" onPress={handleSubmit} />}
+      {isSubmitting ? <ActivityIndicator color={colors.accent} /> : <AppButton title="Enviar código" onPress={handleSubmit} />}
     </ScrollView>
   );
 }
@@ -68,8 +70,5 @@ const styles = StyleSheet.create({
   container: {
     padding: 20,
     gap: 16,
-  },
-  formError: {
-    color: '#c00',
   },
 });

@@ -1,11 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { AppButton } from '../../components/AppButton';
 import { FormField } from '../../components/FormField';
 import { resendErrorMessage, verifyErrorMessage } from '../../lib/auth-errors';
 import { useResendCooldown } from '../../lib/resend-cooldown';
 import { supabase } from '../../lib/supabase';
+import { colors, textStyles } from '../../lib/theme';
 import { OTP_LENGTH, validateOtp } from '../../lib/validation';
 
 export default function VerifyScreen() {
@@ -54,8 +56,8 @@ export default function VerifyScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text>{notice}</Text>
-      <Text style={styles.email}>{email}</Text>
+      <Text style={textStyles.body}>{notice}</Text>
+      <Text style={textStyles.body}>{email}</Text>
 
       <FormField
         label="Código"
@@ -68,11 +70,11 @@ export default function VerifyScreen() {
         error={codeError}
       />
 
-      {formError ? <Text style={styles.formError}>{formError}</Text> : null}
+      {formError ? <Text style={textStyles.error}>{formError}</Text> : null}
 
-      {isSubmitting ? <ActivityIndicator /> : <Button title="Confirmar" onPress={handleVerify} />}
+      {isSubmitting ? <ActivityIndicator color={colors.accent} /> : <AppButton title="Confirmar" onPress={handleVerify} />}
 
-      <Button
+      <AppButton
         title={
           cooldown.secondsLeft > 0 ? `Reenviar código (${cooldown.secondsLeft}s)` : 'Reenviar código'
         }
@@ -87,11 +89,5 @@ const styles = StyleSheet.create({
   container: {
     padding: 20,
     gap: 16,
-  },
-  email: {
-    fontWeight: '600',
-  },
-  formError: {
-    color: '#c00',
   },
 });

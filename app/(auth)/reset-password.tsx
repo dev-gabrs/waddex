@@ -1,7 +1,8 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { AppButton } from '../../components/AppButton';
 import { FormField } from '../../components/FormField';
 import {
   passwordResetRequestErrorMessage,
@@ -11,6 +12,7 @@ import {
 import { useResendCooldown } from '../../lib/resend-cooldown';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
+import { colors, textStyles } from '../../lib/theme';
 import {
   OTP_LENGTH,
   PASSWORD_RULE_TEXT,
@@ -118,8 +120,8 @@ export default function ResetPasswordScreen() {
 
       {step === 'verify' ? (
         <>
-          <Text>{notice}</Text>
-          <Text style={styles.email}>{email}</Text>
+          <Text style={textStyles.body}>{notice}</Text>
+          <Text style={textStyles.body}>{email}</Text>
           <FormField
             label="Código"
             value={code}
@@ -132,7 +134,7 @@ export default function ResetPasswordScreen() {
           />
         </>
       ) : (
-        <Text>Código confirmado.</Text>
+        <Text style={textStyles.body}>Código confirmado.</Text>
       )}
 
       {step !== 'signOutOthers' ? (
@@ -159,19 +161,19 @@ export default function ResetPasswordScreen() {
         </>
       ) : null}
 
-      {formError ? <Text style={styles.formError}>{formError}</Text> : null}
+      {formError ? <Text style={textStyles.error}>{formError}</Text> : null}
 
       {isSubmitting ? (
-        <ActivityIndicator />
+        <ActivityIndicator color={colors.accent} />
       ) : (
-        <Button
+        <AppButton
           title={step === 'signOutOthers' ? 'Tentar de novo' : 'Trocar senha'}
           onPress={handleSubmit}
         />
       )}
 
       {step === 'verify' ? (
-        <Button
+        <AppButton
           title={
             cooldown.secondsLeft > 0
               ? `Reenviar código (${cooldown.secondsLeft}s)`
@@ -181,7 +183,7 @@ export default function ResetPasswordScreen() {
           disabled={cooldown.secondsLeft > 0 || !email || isSubmitting}
         />
       ) : (
-        <Button title="Cancelar e sair" onPress={cancelPasswordRecovery} disabled={isSubmitting} />
+        <AppButton title="Cancelar e sair" onPress={cancelPasswordRecovery} disabled={isSubmitting} />
       )}
     </ScrollView>
   );
@@ -191,11 +193,5 @@ const styles = StyleSheet.create({
   container: {
     padding: 20,
     gap: 16,
-  },
-  email: {
-    fontWeight: '600',
-  },
-  formError: {
-    color: '#c00',
   },
 });

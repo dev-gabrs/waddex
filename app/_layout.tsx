@@ -1,19 +1,35 @@
-import { SplashScreen, Stack } from 'expo-router';
+import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
+import { Rubik_600SemiBold } from '@expo-google-fonts/rubik/600SemiBold';
+import { useFonts } from 'expo-font';
+import { SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { SessionProvider, useSession } from '../lib/session';
+import { fonts, navigationTheme } from '../lib/theme';
 
-// Keep the opening screen up until we know whether someone is signed in,
-// so the sign-in screen does not flash for people who already are
-// (pattern from the Expo Router authentication docs).
+// Keep the opening screen up until the fonts are loaded and we know whether
+// someone is signed in, so the sign-in screen does not flash for people who
+// already are (pattern from the Expo Router authentication docs).
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [fontsLoaded, fontsError] = useFonts({
+    [fonts.title]: Rubik_600SemiBold,
+    [fonts.body]: Figtree_500Medium,
+  });
+
+  // If a font fails, the app still opens, with the phone's own font.
+  if (!fontsLoaded && !fontsError) {
+    return null;
+  }
+
   return (
     <SessionProvider>
-      <RootNavigator />
-      <StatusBar style="auto" />
+      <ThemeProvider value={navigationTheme}>
+        <RootNavigator />
+      </ThemeProvider>
+      <StatusBar style="light" />
     </SessionProvider>
   );
 }
@@ -35,7 +51,7 @@ function RootNavigator() {
   // Router moves to the first screen allowed. This only controls screens:
   // what each person can read or change is checked by the database (RLS).
   return (
-    <Stack>
+    <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.title } }}>
       <Stack.Protected guard={isSignedIn}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="game/[id]/index" options={{ title: 'Página do jogo' }} />
