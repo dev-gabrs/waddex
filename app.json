@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "PingDex",
-    "slug": "pingdex",
-    "scheme": "pingdex",
+    "name": "Waddex",
+    "slug": "waddex",
+    "scheme": "waddex",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

@@ -9,7 +9,7 @@ type FormFieldProps = TextInputProps & {
 };
 
 // Text field with a label and a message underneath. Minimal styling only:
-// the final colors come later with the PingDex visual identity.
+// the final colors come later with the Waddex visual identity.
 export function FormField({ label, error, hint, style, ...inputProps }: FormFieldProps) {
   return (
     <View style={styles.container}>
