@@ -73,6 +73,13 @@ export default function LoginScreen() {
 
       {isSubmitting ? <ActivityIndicator /> : <Button title="Entrar" onPress={handleSubmit} />}
 
+      <Link
+        href={{ pathname: '/forgot-password', params: { email: email.trim() } }}
+        style={styles.link}
+      >
+        Esqueci minha senha
+      </Link>
+
       <Link href="/signup" replace style={styles.link}>
         Não tenho conta: criar conta
       </Link>

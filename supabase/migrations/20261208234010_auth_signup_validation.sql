@@ -30,6 +30,11 @@
 -- only gets EXECUTE on this function, which answers with a message and
 -- nothing else. search_path = '' for the same reasons as in the first
 -- migration (every name is written in full).
+--
+-- WARNING: the 9 sentences this function returns must stay IDENTICAL to the
+-- SIGNUP_HOOK_MESSAGES list in lib/auth-errors.ts. If one changes in only one
+-- place, the app shows the generic sign-up error instead of the real reason.
+-- To change a sentence, create a new migration and update that list too.
 -- -----------------------------------------------------------------------------
 
 create function public.signup_validation_error(metadata jsonb)
