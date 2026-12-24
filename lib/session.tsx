@@ -6,7 +6,7 @@ import { supabase } from './supabase';
 
 // Saved on the phone while a password reset is in progress. Only a marker
 // ("1"), nothing secret.
-const RECOVERY_MARKER_KEY = 'pingdex.password-recovery';
+const RECOVERY_MARKER_KEY = 'waddex.password-recovery';
 
 type SessionContextValue = {
   session: Session | null;
