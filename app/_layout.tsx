@@ -19,7 +19,10 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { session, isLoading } = useSession();
+  const { session, isLoading, isRecovering } = useSession();
+  // During "Forgot my password" the e-mail code already creates a session,
+  // but the person only counts as signed in after choosing the new password.
+  const isSignedIn = !!session && !isRecovering;
 
   useEffect(() => {
     if (!isLoading) {
@@ -33,7 +36,7 @@ function RootNavigator() {
   // what each person can read or change is checked by the database (RLS).
   return (
     <Stack>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={isSignedIn}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="game/[id]/index" options={{ title: 'Página do jogo' }} />
         <Stack.Screen name="game/[id]/guide" options={{ title: 'Guia de platina' }} />
@@ -44,6 +47,13 @@ function RootNavigator() {
         <Stack.Screen name="(auth)/login" options={{ title: 'Entrar' }} />
         <Stack.Screen name="(auth)/signup" options={{ title: 'Criar conta' }} />
         <Stack.Screen name="(auth)/verify" options={{ title: 'Código de confirmação' }} />
+        <Stack.Screen name="(auth)/forgot-password" options={{ title: 'Recuperar senha' }} />
+      </Stack.Protected>
+
+      {/* Reachable before the code is checked (no session) and while the
+          new password is being saved (recovery session), never after. */}
+      <Stack.Protected guard={!isSignedIn}>
+        <Stack.Screen name="(auth)/reset-password" options={{ title: 'Nova senha' }} />
       </Stack.Protected>
     </Stack>
   );

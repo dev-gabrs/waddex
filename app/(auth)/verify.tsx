@@ -1,14 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { FormField } from '../../components/FormField';
 import { resendErrorMessage, verifyErrorMessage } from '../../lib/auth-errors';
+import { useResendCooldown } from '../../lib/resend-cooldown';
 import { supabase } from '../../lib/supabase';
 import { OTP_LENGTH, validateOtp } from '../../lib/validation';
-
-// Supabase sends at most one e-mail per person every 60 seconds.
-const RESEND_COOLDOWN_SECONDS = 60;
 
 export default function VerifyScreen() {
   // fromSignup: a code was just sent, so the resend button starts waiting.
@@ -22,16 +20,7 @@ export default function VerifyScreen() {
       : 'Digite o código que enviamos para o seu e-mail. Se ele não chegou ou venceu, peça outro.',
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [cooldown, setCooldown] = useState(fromSignup ? RESEND_COOLDOWN_SECONDS : 0);
-
-  // Counts the resend wait down, one second at a time.
-  useEffect(() => {
-    if (cooldown <= 0) {
-      return;
-    }
-    const timer = setTimeout(() => setCooldown((seconds) => seconds - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
+  const cooldown = useResendCooldown(!!fromSignup);
 
   const codeError = triedSubmit ? validateOtp(code) : null;
 
@@ -54,7 +43,7 @@ export default function VerifyScreen() {
 
   async function handleResend() {
     setFormError(null);
-    setCooldown(RESEND_COOLDOWN_SECONDS);
+    cooldown.restart();
     const { error } = await supabase.auth.resend({ type: 'signup', email });
     if (error) {
       setFormError(resendErrorMessage(error));
@@ -84,9 +73,11 @@ export default function VerifyScreen() {
       {isSubmitting ? <ActivityIndicator /> : <Button title="Confirmar" onPress={handleVerify} />}
 
       <Button
-        title={cooldown > 0 ? `Reenviar código (${cooldown}s)` : 'Reenviar código'}
+        title={
+          cooldown.secondsLeft > 0 ? `Reenviar código (${cooldown.secondsLeft}s)` : 'Reenviar código'
+        }
         onPress={handleResend}
-        disabled={cooldown > 0 || !email}
+        disabled={cooldown.secondsLeft > 0 || !email}
       />
     </ScrollView>
   );

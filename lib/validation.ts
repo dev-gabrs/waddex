@@ -156,3 +156,13 @@ export function validateOtp(code: string): string | null {
   }
   return null;
 }
+
+export function validatePasswordConfirmation(password: string, confirmation: string): string | null {
+  if (!confirmation) {
+    return 'Repita a senha nova.';
+  }
+  if (confirmation !== password) {
+    return 'As senhas não são iguais.';
+  }
+  return null;
+}
