@@ -5,25 +5,15 @@ import { SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { OpeningScreen } from '../components/OpeningScreen';
 import { SessionProvider, useSession } from '../lib/session';
 import { fonts, navigationTheme } from '../lib/theme';
 
-// Keep the opening screen up until the fonts are loaded and we know whether
-// someone is signed in, so the sign-in screen does not flash for people who
-// already are (pattern from the Expo Router authentication docs).
+// The phone's own opening stays up until our OpeningScreen is drawn, so
+// nothing blank appears between the two.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontsError] = useFonts({
-    [fonts.title]: Rubik_600SemiBold,
-    [fonts.body]: Figtree_500Medium,
-  });
-
-  // If a font fails, the app still opens, with the phone's own font.
-  if (!fontsLoaded && !fontsError) {
-    return null;
-  }
-
   return (
     <SessionProvider>
       <ThemeProvider value={navigationTheme}>
@@ -35,16 +25,28 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
+  const [fontsLoaded, fontsError] = useFonts({
+    [fonts.title]: Rubik_600SemiBold,
+    [fonts.body]: Figtree_500Medium,
+  });
   const { session, isLoading, isRecovering } = useSession();
+  // If a font fails, the app still opens, with the phone's own font.
+  const isReady = !isLoading && (fontsLoaded || !!fontsError);
   // During "Forgot my password" the e-mail code already creates a session,
   // but the person only counts as signed in after choosing the new password.
   const isSignedIn = !!session && !isRecovering;
 
   useEffect(() => {
-    if (!isLoading) {
+    if (isReady) {
       SplashScreen.hide();
     }
-  }, [isLoading]);
+  }, [isReady]);
+
+  // Waiting here also keeps the sign-in screen from flashing for people who
+  // are already signed in.
+  if (!isReady) {
+    return <OpeningScreen onReady={() => SplashScreen.hide()} />;
+  }
 
   // Stack.Protected: signed-out people only reach the (auth) screens and
   // signed-in people only reach the rest. When the session changes, Expo
@@ -60,7 +62,7 @@ function RootNavigator() {
       </Stack.Protected>
 
       <Stack.Protected guard={!session}>
-        <Stack.Screen name="(auth)/login" options={{ title: 'Entrar' }} />
+        <Stack.Screen name="(auth)/login" options={{ title: 'Entrar', headerShown: false }} />
         <Stack.Screen name="(auth)/signup" options={{ title: 'Criar conta' }} />
         <Stack.Screen name="(auth)/verify" options={{ title: 'Código de confirmação' }} />
         <Stack.Screen name="(auth)/forgot-password" options={{ title: 'Recuperar senha' }} />
