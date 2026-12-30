@@ -62,7 +62,7 @@ export function signUpErrorMessage(error: AuthError) {
 
 export function signInErrorMessage(error: AuthError) {
   if (error.code === 'invalid_credentials') {
-    return 'E-mail ou senha incorretos.';
+    return 'E-mail ou senha incorretos. Confira os dois e tente de novo.';
   }
   if (error.code === 'email_not_confirmed') {
     return 'Seu e-mail ainda não foi confirmado. Digite o código que enviamos para ele.';

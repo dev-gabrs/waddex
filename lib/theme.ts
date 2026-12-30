@@ -10,6 +10,8 @@ export const colors = {
   onAccent: '#0F1B2E',
   text: '#CFE8F5',
   textSecondary: '#6F8FB3',
+  // The text color at 60%.
+  placeholder: '#CFE8F599',
   // Provisional: the brand does not define an error color yet.
   error: '#FF8A80',
 };
